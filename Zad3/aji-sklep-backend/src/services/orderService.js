@@ -1,6 +1,6 @@
-import { HttpError } from "../errors.js";
-import { ORDER_STATUS } from "../domainmodel/orderStatusesEnum.js";
-import { add, findAll, findById, findStatusById, updateStatus } from "../repositories/orderRepository.js";
+import {HttpError} from "../errors.js";
+import {ORDER_STATUS} from "../domainmodel/orderStatusesEnum.js";
+import {add, findAll, findById, findStatusById, updateStatus} from "../repositories/orderRepository.js";
 
 const allowedTransitions = new Map([
     [ORDER_STATUS.UNCONFIRMED, [ORDER_STATUS.CONFIRMED, ORDER_STATUS.CANCELLED]],
@@ -37,12 +37,10 @@ export async function changeOrderStatus(orderId, statusId) {
     }
 
     const confirmationDate = targetStatus.name === ORDER_STATUS.CONFIRMED ? new Date() : null;
-    const updatedOrder = await updateStatus(
+    return await updateStatus(
         orderId,
         order.order_status_id,
         targetStatus.status_id,
         confirmationDate,
     );
-
-    return updatedOrder;
 }

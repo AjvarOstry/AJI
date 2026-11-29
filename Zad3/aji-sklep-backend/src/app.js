@@ -3,7 +3,6 @@ import products from "./routes/products.js";
 import categories from "./routes/categories.js";
 import orderStatuses from "./routes/orderStatuses.js";
 import orders from "./routes/orders.js";
-import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
 

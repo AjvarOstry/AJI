@@ -67,7 +67,6 @@ router.post('/', async (req, res, next) => {
     const userName = typeof body.user_name === 'string' ? body.user_name.trim() : '';
     const userEmail = typeof body.user_email === 'string' ? body.user_email.trim() : '';
     const userPhoneNr = typeof body.user_phone_nr === 'string' ? body.user_phone_nr.trim() : '';
-    const phoneDigits = userPhoneNr.replace(/\D/g, '');
 
     if (!userName) {
         return res.status(422).json({ error: 'Pole user_name nie może być puste' });
