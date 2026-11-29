@@ -2,6 +2,8 @@ import express from "express";
 import products from "./routes/products.js";
 import categories from "./routes/categories.js";
 import orderStatuses from "./routes/orderStatuses.js";
+import orders from "./routes/orders.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
 
@@ -9,6 +11,7 @@ app.use(express.json());
 app.use("/products", products);
 app.use("/categories", categories);
 app.use("/order-statuses", orderStatuses);
+app.use("/orders", orders);
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });

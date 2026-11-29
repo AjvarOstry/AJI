@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:3000
+
+### Pobierz kategorie i zapamiętaj ID pierwszej
+# @name listCategories
+GET {{baseUrl}}/categories
+Accept: application/json
+
+> {%
+  const categories = response.body.data;
+  if (!categories?.length) {
+    throw new Error("Brak kategorii. Najpierw uruchom seed bazy danych.");
+  }
+  client.global.set("categoryId", categories[0].id);
+%}
+
+### Dodanie produktu
+# @name createProduct
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Skrzynka",
+  "description": "skrzynka piwa",
+  "unit_price": 49.99,
+  "unit_weight": 0.5,
+  "category_id": "{{categoryId}}"
+}
+
+> {%
+  client.global.set("productId", response.body.data.product_id);
+%}
+
+### Wyświetlenie produktu
+# @name showProduct
+GET {{baseUrl}}/products/{{productId}}
+Accept: application/json
+
+### Zamówienie z produktem
+# @name createOrder
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "user_name": "Jan Kowalski",
+  "user_email": "jan.kowalski@example.com",
+  "user_phone_nr": "+42067456789",
+  "items": [
+    {
+      "product_id": "{{productId}}",
+      "quantity": 1
+    }
+  ]
+}
+
+> {%
+  client.global.set("orderId", response.body.data.order_id);
+%}
+
+### Wyświetlanie zamówienia
+# @name showOrder
+GET {{baseUrl}}/orders/{{orderId}}
+Accept: application/json

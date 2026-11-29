@@ -12,6 +12,6 @@ export function createProduct(product) {
     return add(product);
 }
 
-export function updateProduct(product) {
-    return update(product);
+export function updateProduct(id, product) {
+    return update(id, product);
 }
