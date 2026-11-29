@@ -1,0 +1,14 @@
+import { ValueError } from "../errors.js";
+
+export class OrderStatusModel {
+    
+    constructor(id, name) {
+        if (typeof name !== "string" || name.trim() === "") {
+            throw new ValueError(
+                "Order status name cannot be empty");
+        }
+
+        this.id = id;
+        this.name = name;
+    }
+}
