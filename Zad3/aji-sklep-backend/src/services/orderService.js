@@ -1,4 +1,3 @@
-import {HttpError} from "../errors.js";
 import {ORDER_STATUS} from "../domainmodel/orderStatusesEnum.js";
 import {add, findAll, findById, findStatusById, updateStatus} from "../repositories/orderRepository.js";
 
@@ -24,17 +23,6 @@ export async function changeOrderStatus(orderId, statusId) {
         findById(orderId),
         findStatusById(statusId),
     ]);
-
-    if (!order) {
-        throw new HttpError(404, "Nie znaleziono zamówienia");
-    }
-    if (!targetStatus) {
-        throw new HttpError(422, "Nie znaleziono wskazanego stanu zamówienia");
-    }
-
-    if (!allowedTransitions.get(order.status.name)?.includes(targetStatus.name)) {
-        throw new HttpError(409, `Niedozwolona zmiana stanu: ${order.status.name} -> ${targetStatus.name}`);
-    }
 
     const confirmationDate = targetStatus.name === ORDER_STATUS.CONFIRMED ? new Date() : null;
     return await updateStatus(

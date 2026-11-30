@@ -1,4 +1,4 @@
-import { HttpError } from "../errors.js";
+// import { HttpError } from "../errors.js";
 import { ORDER_STATUS } from "../domainmodel/orderStatusesEnum.js";
 import { prisma } from "../lib/prisma.js";
 
@@ -43,7 +43,7 @@ export async function add(orderData) {
         if (products.length !== productIds.length) {
             const foundIds = new Set(products.map((product) => product.product_id));
             const missingId = productIds.find((productId) => !foundIds.has(productId));
-            throw new HttpError(422, `Nie znaleziono produktu ${missingId}`);
+            // throw new HttpError(422, `Nie znaleziono produktu ${missingId}`);
         }
 
         const initialStatus = await transaction.order_status.findUnique({
