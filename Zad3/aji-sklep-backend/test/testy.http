@@ -32,6 +32,25 @@ Content-Type: application/json
 
 ### Wyświetlenie produktu
 # @name showProduct
+GET {{baseUrl}}/products
+Accept: application/json
+
+### Dodanie produktu
+# @name createProduct
+PATCH {{baseUrl}}/products/01a228af-29f6-77f9-9fa3-7eaeda9ea923
+Content-Type: application/json
+
+{
+  "product_id": "01a22b73-903f-7479-aaaa-4d74179f7dcd",
+  "name": "Skrzynka",
+  "description": "skrzynka piwa",
+  "unit_price": 49.99,
+  "unit_weight": 1,
+  "category_id": "{{categoryId}}"
+}
+
+### Wyświetlenie produktu
+# @name showProduct
 GET {{baseUrl}}/products/{{productId}}
 Accept: application/json
 
