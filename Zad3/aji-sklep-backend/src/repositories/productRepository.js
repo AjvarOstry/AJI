@@ -18,21 +18,36 @@ export function findById(productId) {
     });
 }
 
-export function add(product) {
-    return prisma.product.create({
-        data: product,
-        include: {
-            category: true
+export async function add(product) {
+    try {
+        return await prisma.product.create({
+            data: product,
+            include: {
+                category: true
+            }
+        });
+    } catch (err) {
+        if (err.code === "P2003") {
+            throw new Error("Nie znaleziono kategorii o id "
+                 + product.category_id);
         }
-    });
+        throw err;
+    }
 }
 
-export function update(productId,product) {
-    return prisma.product.update({
-        where: { product_id: productId },
-        data: product,
-        include: {
-            category: true
+export async function update(productId, product) {
+    try {
+        return await prisma.product.update({
+            where: { product_id: productId },
+            data: product,
+            include: {
+                category: true
+            }
+        });
+    } catch (err) {
+        if (err.code === "P2003") {
+            throw new Error("Nie znaleziono kategorii o id " + product.category_id);
         }
-    });
+        throw err;
+    }
 }

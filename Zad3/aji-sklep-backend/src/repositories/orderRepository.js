@@ -48,6 +48,13 @@ export async function add(orderData) {
         }
 
         const productById = new Map(products.map((product) => [product.product_id, product]));
+
+        for (const item of orderData.items) {
+            if (!productById.has(item.product_id)) {
+                throw new Error("Nie znaleziono produktu o id " + item.product_id);
+            }
+        }
+
         return transaction.order.create({
             data: {
                 user_name: orderData.user_name,

@@ -67,7 +67,7 @@ export function validateProductPatch(input) {
     if (
         ('name' in body && (typeof body.name !== 'string' || !body.name.trim())) ||
         ('description' in body && (typeof body.description !== 'string' || !body.description.trim())) ||
-        ('unit_price' in body && (typeof body.unit_price !== 'number' || !Number.isFinite(body.unit_price) || body.unit_price < 0)) ||
+        ('unit_price' in body && (typeof body.unit_price !== 'number' || !Number.isFinite(body.unit_price) || body.unit_price <= 0)) ||
         ('unit_weight' in body && (typeof body.unit_weight !== 'number' || !Number.isFinite(body.unit_weight) || body.unit_weight <= 0)) ||
         ('category_id' in body && !isValidUuid(body.category_id))
     ) {

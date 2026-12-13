@@ -3,6 +3,9 @@ import { isValidUuid } from './commonValidation.js';
 const requiredOrderFields = ['user_name', 'user_email', 'user_phone_nr', 'items'];
 const requiredItemFields = ['product_id', 'quantity'];
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phonePattern = /^\+?[0-9]{7,15}$/;
+
 function invalid(status, body) {
     return { valid: false, status, body };
 }
@@ -75,6 +78,17 @@ export function validateOrderCreate(input) {
     if (!userPhoneNr) {
         return invalid(422, { error: 'Pole user_phone_nr nie może być puste' });
     }
+
+    if (!emailPattern.test(userEmail)) {
+        return invalid(422, { error: 'Pole user_email zawiera dane niezgodne z formatem' });
+    }
+
+    const phoneDigits = userPhoneNr.replace(/[ -]/g, '');
+    if (!phonePattern.test(phoneDigits)) {
+        return invalid(422, { error: 'Pole user_phone_nr zawiera dane niezgodne z formatem' });
+    }
+
+
     if (!Array.isArray(body.items) || body.items.length === 0) {
         return invalid(422, { error: 'Zamówienie musi zawierać co najmniej jedną pozycję' });
     }

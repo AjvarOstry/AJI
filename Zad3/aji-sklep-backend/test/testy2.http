@@ -1,0 +1,90 @@
+@baseUrl = http://localhost:3000
+
+### Kategoria: zapamiętaj ID pierwszej
+GET {{baseUrl}}/categories
+Accept: application/json
+
+> {%
+  const categories = response.body.data;
+  client.global.set("categoryId", categories[0].id);
+%}
+
+### Produkt do zamówienia
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Skrzynka",
+  "description": "skrzynka piwa",
+  "unit_price": 49.99,
+  "unit_weight": 0.5,
+  "category_id": "{{categoryId}}"
+}
+
+> {%
+  client.global.set("productId", response.body.data.product_id);
+%}
+
+### Zamówienie (zaczyna jako NIEZATWIERDZONE)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "user_name": "Jan Kowalski",
+  "user_email": "jan.kowalski@example.com",
+  "user_phone_nr": "+42067456789",
+  "items": [
+    {
+      "product_id": "{{productId}}",
+      "quantity": 1
+    }
+  ]
+}
+
+> {%
+  client.global.set("orderId", response.body.data.order_id);
+%}
+
+### Stany: zapamiętaj ID ZATWIERDZONE i ZREALIZOWANE
+GET {{baseUrl}}/order-statuses
+Accept: application/json
+
+> {%
+  const statuses = response.body.data;
+  for (let i = 0; i < statuses.length; i++) {
+    if (statuses[i].name === "ZATWIERDZONE") {
+      client.global.set("statusConfirmedId", statuses[i].id);
+    }
+    if (statuses[i].name === "ZREALIZOWANE") {
+      client.global.set("statusCompletedId", statuses[i].id);
+    }
+  }
+%}
+
+### NIEZATWIERDZONE -> ZREALIZOWANE (musi być odrzucone)
+PATCH {{baseUrl}}/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status_id": "{{statusCompletedId}}"
+}
+
+> {%
+  client.test("Przeskok odrzucony", function () {
+    client.assert(response.status !== 200, "Oczekiwano błędu, dostano 200");
+  });
+%}
+
+### NIEZATWIERDZONE -> ZATWIERDZONE (musi przejść)
+PATCH {{baseUrl}}/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status_id": "{{statusConfirmedId}}"
+}
+
+> {%
+  client.test("Zatwierdzenie przechodzi", function () {
+    client.assert(response.status === 200, "Oczekiwano 200, dostano " + response.status);
+  });
+%}

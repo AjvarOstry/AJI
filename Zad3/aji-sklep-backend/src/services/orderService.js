@@ -24,6 +24,17 @@ export async function changeOrderStatus(orderId, statusId) {
         findStatusById(statusId),
     ]);
 
+    let allowed = allowedTransitions.get(order.status.name);
+    if (allowed === undefined) {
+        allowed = [];
+    }
+
+    if (!allowed.includes(targetStatus.name)) {
+        throw new Error(
+            "Niedozwolona zmiana stanu z " + order.status.name + " na " + targetStatus.name
+        );
+    }
+
     const confirmationDate = targetStatus.name === ORDER_STATUS.CONFIRMED ? new Date() : null;
     return await updateStatus(
         orderId,
