@@ -1,5 +1,6 @@
 import { ORDER_STATUS } from "../domainmodel/orderStatusesEnum.js";
 import { prisma } from "../lib/prisma.js";
+import { HttpError } from "../middleware/HttpError.js";
 
 const orderInclude = {
     status: true,
@@ -44,14 +45,14 @@ export async function add(orderData) {
         });
 
         if (!initialStatus) {
-            throw new Error("Brak wymaganego stanu NIEZATWIERDZONE w bazie danych");
+            throw new HttpError(500, "Brak wymaganego stanu NIEZATWIERDZONE w bazie danych");
         }
 
         const productById = new Map(products.map((product) => [product.product_id, product]));
 
         for (const item of orderData.items) {
             if (!productById.has(item.product_id)) {
-                throw new Error("Nie znaleziono produktu o id " + item.product_id);
+                throw new HttpError(404, "Nie znaleziono produktu o id " + item.product_id);
             }
         }
 

@@ -25,7 +25,11 @@ router.get('/:id', async (req, res, next) => {
         const product = await getProductById(id);
 
         if (!product) {
-            return res.status(404).json({ error: 'Nie znaleziono produktu' });
+            return res.status(404).json({
+                type: "about:blank",
+                title: "Not Found",
+                status: 404,
+                detail: 'Nie znaleziono produktu' });
         }
 
         res.status(200).json({ data: product });
@@ -36,7 +40,11 @@ router.get('/:id', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
     if (!req.is('application/json')) {
-        return res.status(415).json({ error: 'Wymagany Content-Type: application/json' });
+        return res.status(415).json({
+            type: "about:blank",
+            title: "Unsupported Media Type",
+            status: 415,
+            detail: 'Wymagany Content-Type: application/json' });
     }
 
     const validation = validateProductCreate(req.body);
@@ -62,7 +70,11 @@ router.patch('/:id', async (req, res, next) => {
     }
 
     if (!req.is('application/json')) {
-        return res.status(415).json({ error: 'Wymagany Content-Type: application/json' });
+        return res.status(415).json({
+            type: "about:blank",
+            title: "Unsupported Media Type",
+            status: 415,
+            detail: 'Wymagany Content-Type: application/json' });
     }
 
     const validation = validateProductPatch(req.body);
@@ -72,7 +84,11 @@ router.patch('/:id', async (req, res, next) => {
 
     try {
         if (!(await getProductById(id))) {
-            return res.status(404).json({ error: 'Nie znaleziono produktu' });
+            return res.status(404).json({
+                type: "about:blank",
+                title: "Not Found",
+                status: 404,
+                detail: 'Nie znaleziono produktu' });
         }
 
         const product = await updateProduct(id, validation.data);

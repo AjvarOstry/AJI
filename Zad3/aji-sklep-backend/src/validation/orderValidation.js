@@ -17,16 +17,24 @@ function valid(data) {
 export function validateOrderFilters(query) {
     const filters = {};
 
-    if (query.status !== undefined) {
+    if (query.status) {
         if (!isValidUuid(query.status)) {
-            return invalid(400, { error: 'Parametr status musi być prawidłowym UUID stanu zamówienia' });
+            return invalid(400, {
+                type: "about:blank",
+                title: "Bad Request",
+                status: 400,
+                detail: 'Parametr status musi być prawidłowym UUID stanu zamówienia' });
         }
         filters.order_status_id = query.status.toLowerCase();
     }
 
-    if (query.username !== undefined) {
-        if (typeof query.username !== 'string' || !query.username.trim()) {
-            return invalid(400, { error: 'Parametr username nie może być pusty' });
+    if (query.username) {
+        if (typeof query.username != 'string' || !query.username.trim()) {
+            return invalid(400, {
+                type: "about:blank",
+                title: "Bad Request",
+                status: 400,
+                detail: 'Parametr username nie może być pusty' });
         }
         filters.user_name = query.username.trim();
     }
@@ -36,7 +44,11 @@ export function validateOrderFilters(query) {
 
 export function validateOrderId(id) {
     if (!isValidUuid(id)) {
-        return invalid(400, { error: 'Nieprawidłowy format id zamówienia' });
+        return invalid(400, {
+            type: "about:blank",
+            title: "Bad Request",
+            status: 400,
+            detail: 'Nieprawidłowy format id zamówienia' });
     }
 
     return valid(id.toLowerCase());
@@ -44,7 +56,11 @@ export function validateOrderId(id) {
 
 export function validateOrderCreate(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
-        return invalid(400, { error: 'Body musi być obiektem JSON' });
+        return invalid(400, {
+            type: "about:blank",
+            title: "Bad Request",
+            status: 400,
+            detail: 'Body musi być obiektem JSON' });
     }
 
     const body = input;
@@ -52,16 +68,20 @@ export function validateOrderCreate(input) {
     const missingFields = requiredOrderFields.filter((field) => !Object.hasOwn(body, field));
     if (missingFields.length > 0) {
         return invalid(400, {
-            error: 'Zamówienie nie zawiera wymaganych pól',
-            missingFields,
+            type: "about:blank",
+            title: "Bad Request",
+            status: 400,
+            detail: 'Zamówienie nie zawiera wymaganych pól: ',missingFields
         });
     }
 
     const unexpectedFields = keys.filter((field) => !requiredOrderFields.includes(field));
     if (unexpectedFields.length > 0) {
         return invalid(400, {
-            error: 'Zamówienie zawiera niedozwolone pola',
-            unexpectedFields,
+            type: "about:blank",
+            title: "Bad Request",
+            status: 400,
+            detail: 'Zamówienie zawiera niedozwolone pola', unexpectedFields
         });
     }
 
@@ -70,41 +90,72 @@ export function validateOrderCreate(input) {
     const userPhoneNr = typeof body.user_phone_nr === 'string' ? body.user_phone_nr.trim() : '';
 
     if (!userName) {
-        return invalid(422, { error: 'Pole user_name nie może być puste' });
+        return invalid(422, {
+            type: "about:blank",
+            title: "Unprocessable Content",
+            status: 422,
+            detail: 'Pole user_name nie może być puste' });
     }
     if (!userEmail) {
-        return invalid(422, { error: 'Pole user_email nie może być puste' });
+        return invalid(422, {
+            type: "about:blank",
+            title: "Unprocessable Content",
+            status: 422,
+            detail: 'Pole user_email nie może być puste' });
     }
     if (!userPhoneNr) {
-        return invalid(422, { error: 'Pole user_phone_nr nie może być puste' });
+        return invalid(422, {
+            type: "about:blank",
+            title: "Unprocessable Content",
+            status: 422,
+            detail: 'Pole user_phone_nr nie może być puste' });
     }
 
     if (!emailPattern.test(userEmail)) {
-        return invalid(422, { error: 'Pole user_email zawiera dane niezgodne z formatem' });
+        return invalid(422, {
+            type: "about:blank",
+            title: "Unprocessable Content",
+            status: 422,
+            detail: 'Pole user_email zawiera dane niezgodne z formatem' });
     }
 
     const phoneDigits = userPhoneNr.replace(/[ -]/g, '');
     if (!phonePattern.test(phoneDigits)) {
-        return invalid(422, { error: 'Pole user_phone_nr zawiera dane niezgodne z formatem' });
+        return invalid(422, {
+            type: "about:blank",
+            title: "Unprocessable Content",
+            status: 422,
+            detail: 'Pole user_phone_nr zawiera dane niezgodne z formatem' });
     }
 
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
-        return invalid(422, { error: 'Zamówienie musi zawierać co najmniej jedną pozycję' });
+        return invalid(422, {
+            type: "about:blank",
+            title: "Unprocessed Content",
+            status: 422,
+            detail: 'Zamówienie musi zawierać co najmniej jedną pozycję' });
     }
 
     const seenProductIds = new Set();
     const items = [];
     for (const [index, item] of body.items.entries()) {
         if (!item || typeof item !== 'object' || Array.isArray(item)) {
-            return invalid(422, { error: `Pozycja ${index + 1} musi być obiektem` });
+            return invalid(422, {
+                type: "about:blank",
+                title: "Unprocessed Content",
+                status: 422,
+                detail: `Pozycja ${index + 1} musi być obiektem` });
         }
 
         const itemKeys = Object.keys(item);
         const missingItemFields = requiredItemFields.filter((field) => !Object.hasOwn(item, field));
         if (missingItemFields.length > 0) {
             return invalid(422, {
-                error: `Pozycja ${index + 1} nie zawiera wymaganych pól`,
+                type: "about:blank",
+                title: "Unprocessed Content",
+                status: 422,
+                detail: `Pozycja ${index + 1} nie zawiera wymaganych pól`,
                 missingFields: missingItemFields,
             });
         }
@@ -112,21 +163,36 @@ export function validateOrderCreate(input) {
         const unexpectedItemFields = itemKeys.filter((field) => !requiredItemFields.includes(field));
         if (unexpectedItemFields.length > 0) {
             return invalid(422, {
-                error: `Pozycja ${index + 1} zawiera niedozwolone pola`,
+                type: "about:blank",
+                title: "Unprocessed Content",
+                status: 422,
+                detail: `Pozycja ${index + 1} zawiera niedozwolone pola`,
                 unexpectedFields: unexpectedItemFields,
             });
         }
 
         if (!isValidUuid(item.product_id)) {
-            return invalid(400, { error: `Pozycja ${index + 1} ma nieprawidłowe product_id` });
+            return invalid(400, {
+                type: "about:blank",
+                title: "Bad Request",
+                status: 400,
+                detail: `Pozycja ${index + 1} ma nieprawidłowe product_id` });
         }
         if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
-            return invalid(400, { error: `Pozycja ${index + 1} ma nieprawidłową quantity` });
+            return invalid(400, {
+                type: "about:blank",
+                title: "Bad Request",
+                status: 400,
+                detail: `Pozycja ${index + 1} ma nieprawidłową quantity` });
         }
 
         const productId = item.product_id.toLowerCase();
         if (seenProductIds.has(productId)) {
-            return invalid(400, { error: 'Produkt może wystąpić w zamówieniu tylko raz' });
+            return invalid(400, {
+                type: "about:blank",
+                title: "Bad Request",
+                status: 400,
+                detail: 'Produkt może wystąpić w zamówieniu tylko raz' });
         }
 
         seenProductIds.add(productId);
@@ -143,7 +209,12 @@ export function validateOrderCreate(input) {
 
 export function validateOrderStatusId(statusId) {
     if (!isValidUuid(statusId)) {
-        return invalid(400, { error: 'status_id musi być prawidłowym UUID stanu zamówienia' });
+        return invalid(400, {
+            type: "about:blank",
+            title: "Bad Request",
+            status: 400,
+            detail: "status_id musi być prawidłowym UUID stanu zamówienia"
+        });
     }
 
     return valid(statusId.toLowerCase());

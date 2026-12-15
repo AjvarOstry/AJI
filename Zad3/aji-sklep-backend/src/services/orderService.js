@@ -1,5 +1,6 @@
 import {ORDER_STATUS} from "../domainmodel/orderStatusesEnum.js";
 import {add, findAll, findById, findStatusById, updateStatus} from "../repositories/orderRepository.js";
+import { HttpError } from "../middleware/HttpError.js";
 
 const allowedTransitions = new Map([
     [ORDER_STATUS.UNCONFIRMED, [ORDER_STATUS.CONFIRMED, ORDER_STATUS.CANCELLED]],
@@ -24,13 +25,21 @@ export async function changeOrderStatus(orderId, statusId) {
         findStatusById(statusId),
     ]);
 
+    if (!order) {
+        throw new HttpError(404, "Nie znaleziono zamówienia");
+    }
+
+    if (!targetStatus) {
+        throw new HttpError(404, "Nie znaleziono stanu zamówienia");
+    }
+
     let allowed = allowedTransitions.get(order.status.name);
     if (allowed === undefined) {
         allowed = [];
     }
 
     if (!allowed.includes(targetStatus.name)) {
-        throw new Error(
+        throw new HttpError(409,
             "Niedozwolona zmiana stanu z " + order.status.name + " na " + targetStatus.name
         );
     }

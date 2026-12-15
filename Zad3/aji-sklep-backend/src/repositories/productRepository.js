@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma.js";
+import { HttpError } from "../middleware/HttpError.js";
 
 export function findAll() {
     return prisma.product.findMany({
@@ -28,7 +29,7 @@ export async function add(product) {
         });
     } catch (err) {
         if (err.code === "P2003") {
-            throw new Error("Nie znaleziono kategorii o id "
+            throw new HttpError(404, "Nie znaleziono kategorii o id "
                  + product.category_id);
         }
         throw err;
@@ -46,7 +47,7 @@ export async function update(productId, product) {
         });
     } catch (err) {
         if (err.code === "P2003") {
-            throw new Error("Nie znaleziono kategorii o id " + product.category_id);
+            throw new HttpError(404, "Nie znaleziono kategorii o id " + product.category_id);
         }
         throw err;
     }
