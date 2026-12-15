@@ -4,7 +4,7 @@ import {
     validateOrderCreate,
     validateOrderFilters,
     validateOrderId,
-    validateOrderStatusId,
+    validateOrderStatusPayload,
 } from '../validation/orderValidation.js';
 
 const router = Router();
@@ -85,7 +85,7 @@ router.patch('/:id/status', async (req, res, next) => {
             detail: 'Wymagany Content-Type: application/json' });
     }
 
-    const statusValidation = validateOrderStatusId(req.body?.status_id);
+    const statusValidation = validateOrderStatusPayload(req.body);
     if (!statusValidation.valid) {
         return res.status(statusValidation.status).json(statusValidation.body);
     }
