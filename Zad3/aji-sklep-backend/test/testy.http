@@ -79,3 +79,10 @@ Content-Type: application/json
 # @name showOrder
 GET {{baseUrl}}/orders/{{orderId}}
 Accept: application/json
+
+### Uruchom init
+# @name init
+POST {{baseUrl}}/init
+Content-Type: application/json
+
+< ../src/init/init.json
