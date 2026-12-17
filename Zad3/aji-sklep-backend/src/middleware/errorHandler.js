@@ -30,10 +30,14 @@ export function errorHandler(error, req, res, next) {
             ? "Treść żądania nie jest poprawnym JSON-em."
             : error.message);
 
+    const detail = status === 500
+        ? "Serwer napotkał nieoczekiwany błąd."
+        : error.message;
+
     return res.status(httpError.status).json({
         type: "about:blank",
         title: titles[httpError.status] ?? "Error",
         status: httpError.status,
-        detail: httpError.message,
+        detail: detail,
     });
 }
