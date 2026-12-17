@@ -1,0 +1,32 @@
+{
+  "products": [
+    {
+      "name": "Deltarun",
+      "description": "Popularna gra fabularna autorstwa Toby'ego Fox'a",
+      "unit_price": 89.99,
+      "unit_weight": 0.85,
+      "category": "Gry"
+    },
+    {
+      "name": "Podróż przez kosmos",
+      "description": "Powieść science fiction w twardej oprawie.",
+      "unit_price": 42.50,
+      "unit_weight": 0.45,
+      "category": "Książki"
+    },
+    {
+      "name": "Klasyka rocka",
+      "description": "Album muzyczny na płycie CD.",
+      "unit_price": 34.99,
+      "unit_weight": 0.12,
+      "category": "Muzyka"
+    },
+    {
+      "name": "Czajnik elektryczny",
+      "description": "Czajnik elektryczny o pojemności 1,7 litra.",
+      "unit_price": 119.00,
+      "unit_weight": 1.10,
+      "category": "AGD"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import products from "./routes/products.js";
 import categories from "./routes/categories.js";
 import orderStatuses from "./routes/orderStatuses.js";
 import orders from "./routes/orders.js";
+import initialize from "./routes/initialize.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
@@ -12,6 +13,7 @@ app.use("/products", products);
 app.use("/categories", categories);
 app.use("/order-statuses", orderStatuses);
 app.use("/orders", orders);
+app.use("/init" ,initialize);
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
