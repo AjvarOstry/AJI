@@ -1,5 +1,3 @@
-import { HttpError } from "./HttpError.js";
-
 const titles = {
     400: "Bad Request",
     401: "Unauthorized",
@@ -21,23 +19,17 @@ export function errorHandler(error, req, res, next) {
     const candidateStatus = error.statusCode ?? error.status;
     const status = invalidJson
         ? 400
-        : Number.isInteger(candidateStatus) && candidateStatus >= 400 && candidateStatus < 600
+        : Number.isInteger(candidateStatus) && candidateStatus >= 400 && candidateStatus < 500
             ? candidateStatus
             : 500;
-    const httpError = error instanceof HttpError
-        ? error
-        : new HttpError(status, invalidJson
-            ? "Treść żądania nie jest poprawnym JSON-em."
-            : error.message);
-
-    const detail = status === 500
+    const detail = status >= 500
         ? "Serwer napotkał nieoczekiwany błąd."
         : error.message;
 
-    return res.status(httpError.status).json({
+    return res.status(status).json({
         type: "about:blank",
-        title: titles[httpError.status] ?? "Error",
-        status: httpError.status,
+        title: titles[status] ?? "Error",
+        status,
         detail: detail,
     });
 }

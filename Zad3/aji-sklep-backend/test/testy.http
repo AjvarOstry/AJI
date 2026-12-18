@@ -86,3 +86,8 @@ POST {{baseUrl}}/init
 Content-Type: application/json
 
 < ../src/init/init.json
+
+### Wyświetl sao
+# @name genSao
+POST {{baseUrl}}/products/{{productId}}/description-sao
+Content-Type: application/json
