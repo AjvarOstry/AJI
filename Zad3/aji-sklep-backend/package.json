@@ -12,6 +12,7 @@
     "test": "tsx --test",
     "db:up": "docker compose -f docker/docker-compose.yaml --env-file .env up -d",
     "db:down": "docker compose -f docker/docker-compose.yaml --env-file .env down",
+    "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.js"
   },
   "keywords": [],
