@@ -31,10 +31,6 @@ DB_PASSWD= # hasło dla użytkownika
 DB_NAME= # nazwa bazy danych
 DATABASE_URL= #url bazy danych - z takimi samymi wartościami jak powyżej
 
-# ai
-API_KEY= # klucz API gemini LLM
-GEMINI_MODEL=gemini-3.6-flash # wersja LLM
-
 ```
 
 ## 3. Baza danych
@@ -52,3 +48,21 @@ Kroki 2 i 3 wykonujemy tylko przy pierwszym uruchomieniu aplikacji.
 - `npm run start` uruchamia aplikację w wersji produkcyjnej
 - `npm run dev` uruchamia aplikację w wersji deweloperskiej i śledzenie logów
 - `npm run test` uruchomia testy w celu upewnienia się, że wszystko działa poprawnie
+
+## 5. Generowanie propozycji opisu produktu
+W przypadku, kiedy chcemy korzystać z funkcji LLM Api do generowania propozycji opisów produktów zgodnych z SEO, w pliku `.env` należy wypełnić odpowiednią sekcję pokazaną poniżej:
+
+```bash
+# ai
+API_KEY= # klucz API gemini LLM
+GEMINI_MODEL=gemini-3.6-flash # wersja LLM
+
+```
+
+Klucz do API uzyskamy po zalogowaniu na stronie Gemini - [Link](aistudio.google.com/api-keys) 
+
+Udostępnienie tej funkcjonalności stronie klienckiej nie jest jednak wymagane do poprawnego działania aplikacji.
+
+__Uwaga!__ Treści generowane przez sztuczną inteligencje nie zawsze są zgodne z prawdą! Należy mieć to na uwadze, korzystając z tej funkcjonalności
+
+
