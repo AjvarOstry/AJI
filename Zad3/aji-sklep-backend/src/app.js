@@ -4,7 +4,7 @@ import categories from "./routes/categories.js";
 import orderStatuses from "./routes/orderStatuses.js";
 import orders from "./routes/orders.js";
 import initialize from "./routes/initialize.js";
-import description from "./routes/descriptionSao.js";
+import description from "./routes/descriptionSeo.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();

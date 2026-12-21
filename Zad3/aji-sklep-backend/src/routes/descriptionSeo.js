@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getProductById } from "../services/productService.js";
 import { generateSaoDescription } from "../services/descriptionService.js";
 import { isValidUuid } from "../validation/commonValidation.js";
+import { HttpError } from "../middleware/HttpError.js";
 
 export function createDescriptionRouter({
     getProductById: findProduct = getProductById,
@@ -9,9 +10,9 @@ export function createDescriptionRouter({
 } = {}) {
     const router = Router();
 
-    router.post("/:id/description-sao", async (req, res, next) => {
+    router.post("/:id/seo-description", async (req, res, next) => {
         if (!isValidUuid(req.params.id)) {
-            return res.status(400).json({ error: "Invalid product ID" });
+            return next(new HttpError(400, "Nieprawidłowy format id produktu"));
         }
 
         try {

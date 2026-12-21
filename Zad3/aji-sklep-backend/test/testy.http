@@ -87,7 +87,7 @@ Content-Type: application/json
 
 < ../src/init/init.json
 
-### Wyświetl sao
-# @name genSao
-POST {{baseUrl}}/products/{{productId}}/description-sao
+### Wyświetl seo
+# @name genSeo
+POST {{baseUrl}}/products/{{productId}}/seo-description
 Content-Type: application/json

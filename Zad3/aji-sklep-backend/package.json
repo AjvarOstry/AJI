@@ -10,6 +10,7 @@
     "dev": "tsx watch src/index.js",
     "start": "tsx src/index.js",
     "test": "tsx --test",
+    "test-ai": "RUN_LIVE_AI=1 tsx --test test/description.live.test.js",
     "db:up": "docker compose -f docker/docker-compose.yaml --env-file .env up -d",
     "db:down": "docker compose -f docker/docker-compose.yaml --env-file .env down",
     "db:migrate": "prisma migrate deploy",
