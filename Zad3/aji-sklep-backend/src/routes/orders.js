@@ -10,13 +10,9 @@ import {
 const router = Router();
 
 router.get('/', async (req, res, next) => {
-    const filterValidation = validateOrderFilters(req.query);
-    if (!filterValidation.valid) {
-        return res.status(filterValidation.status).json(filterValidation.body);
-    }
-
     try {
-        const orders = await listOrders(filterValidation.data);
+        const filters = validateOrderFilters(req.query);
+        const orders = await listOrders(filters);
         return res.status(200).json({ data: orders });
     } catch (err) {
         return next(err);
@@ -26,13 +22,9 @@ router.get('/', async (req, res, next) => {
 router.get('/:id', async (req, res, next) => {
     const { id } = req.params;
 
-    const idValidation = validateOrderId(id);
-    if (!idValidation.valid) {
-        return res.status(idValidation.status).json(idValidation.body);
-    }
-
     try {
-        const order = await getOrderById(idValidation.data);
+        const validatedId = validateOrderId(id);
+        const order = await getOrderById(validatedId);
 
         if (!order) {
             return res.status(404).json({
@@ -57,13 +49,9 @@ router.post('/', async (req, res, next) => {
             detail: 'Wymagany Content-Type: application/json' });
     }
 
-    const validation = validateOrderCreate(req.body);
-    if (!validation.valid) {
-        return res.status(validation.status).json(validation.body);
-    }
-
     try {
-        const order = await createOrder(validation.data);
+        const orderData = validateOrderCreate(req.body);
+        const order = await createOrder(orderData);
         return res.status(201).json({ data: order });
     } catch (err) {
         return next(err);
@@ -72,26 +60,20 @@ router.post('/', async (req, res, next) => {
 
 router.patch('/:id/status', async (req, res, next) => {
     const { id } = req.params;
-    const idValidation = validateOrderId(id);
-    if (!idValidation.valid) {
-        return res.status(idValidation.status).json(idValidation.body);
-    }
-
-    if (!req.is('application/json')) {
-        return res.status(415).json({
-            type: "about:blank",
-            title: "Unsupported Media Type",
-            status: 415,
-            detail: 'Wymagany Content-Type: application/json' });
-    }
-
-    const statusValidation = validateOrderStatusPayload(req.body);
-    if (!statusValidation.valid) {
-        return res.status(statusValidation.status).json(statusValidation.body);
-    }
 
     try {
-        const order = await changeOrderStatus(idValidation.data, statusValidation.data);
+        const validatedId = validateOrderId(id);
+
+        if (!req.is('application/json')) {
+            return res.status(415).json({
+                type: "about:blank",
+                title: "Unsupported Media Type",
+                status: 415,
+                detail: 'Wymagany Content-Type: application/json' });
+        }
+
+        const statusId = validateOrderStatusPayload(req.body);
+        const order = await changeOrderStatus(validatedId, statusId);
         return res.status(200).json({ data: order });
     } catch (err) {
         return next(err);

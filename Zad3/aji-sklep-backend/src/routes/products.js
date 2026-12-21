@@ -16,13 +16,9 @@ router.get('/', async (req, res, next) => {
 router.get('/:id', async (req, res, next) => {
     const { id } = req.params;
 
-    const idValidation = validateProductId(id);
-    if (!idValidation.valid) {
-        return res.status(idValidation.status).json(idValidation.body);
-    }
-
     try {
-        const product = await getProductById(id);
+        const validatedId = validateProductId(id);
+        const product = await getProductById(validatedId);
 
         if (!product) {
             return res.status(404).json({
@@ -47,13 +43,9 @@ router.post('/', async (req, res, next) => {
             detail: 'Wymagany Content-Type: application/json' });
     }
 
-    const validation = validateProductCreate(req.body);
-    if (!validation.valid) {
-        return res.status(validation.status).json(validation.body);
-    }
-
     try {
-        const product = await createProduct(validation.data);
+        const productData = validateProductCreate(req.body);
+        const product = await createProduct(productData);
 
         return res.status(201).json({ data: product });
     } catch (err) {
@@ -64,26 +56,19 @@ router.post('/', async (req, res, next) => {
 router.patch('/:id', async (req, res, next) => {
     const { id } = req.params;
 
-    const idValidation = validateProductId(id);
-    if (!idValidation.valid) {
-        return res.status(idValidation.status).json(idValidation.body);
-    }
-
-    if (!req.is('application/json')) {
-        return res.status(415).json({
-            type: "about:blank",
-            title: "Unsupported Media Type",
-            status: 415,
-            detail: 'Wymagany Content-Type: application/json' });
-    }
-
-    const validation = validateProductPatch(req.body);
-    if (!validation.valid) {
-        return res.status(validation.status).json(validation.body);
-    }
-
     try {
-        if (!(await getProductById(id))) {
+        const validatedId = validateProductId(id);
+
+        if (!req.is('application/json')) {
+            return res.status(415).json({
+                type: "about:blank",
+                title: "Unsupported Media Type",
+                status: 415,
+                detail: 'Wymagany Content-Type: application/json' });
+        }
+
+        const changes = validateProductPatch(req.body);
+        if (!(await getProductById(validatedId))) {
             return res.status(404).json({
                 type: "about:blank",
                 title: "Not Found",
@@ -91,7 +76,7 @@ router.patch('/:id', async (req, res, next) => {
                 detail: 'Nie znaleziono produktu' });
         }
 
-        const product = await updateProduct(id, validation.data);
+        const product = await updateProduct(validatedId, changes);
         return res.status(200).json({ data: product });
     }catch (err) {
         next(err);

@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import { app } from '../src/app.js';
+import { HttpError } from '../src/middleware/HttpError.js';
 import { initializeProducts } from '../src/services/initializeService.js';
+import { validateProductImport } from '../src/validation/productImportValidation.js';
 
 const categoryId = randomUUID();
 const categories = [{ category_id: categoryId, name: 'Elektronika' }];
@@ -57,6 +59,15 @@ function product(overrides = {}) {
         ...overrides,
     };
 }
+
+test('walidacja importu zwraca dane lub rzuca HttpError', () => {
+    const input = { products: [product()] };
+
+    assert.deepEqual(validateProductImport(input), input);
+    assert.throws(() => validateProductImport({ products: [] }), (error) => {
+        return error instanceof HttpError && error.status === 422;
+    });
+});
 
 async function request(path, options) {
     const response = await fetch(`${baseUrl}${path}`, options);
